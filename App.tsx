@@ -82,7 +82,10 @@ const App: React.FC = () => {
                 <p className="mt-4 text-gray-300">Transcribiendo, por favor espera...</p>
               </div>
             )}
-            <TranscriptionDisplay transcription={transcription} />
+            <TranscriptionDisplay 
+              transcription={transcription}
+              onTranscriptionChange={setTranscription}
+            />
           </div>
 
           <div className="flex justify-end pt-4">

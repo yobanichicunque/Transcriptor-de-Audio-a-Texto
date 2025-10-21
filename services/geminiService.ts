@@ -1,4 +1,3 @@
-
 import { GoogleGenAI } from "@google/genai";
 
 // Assume process.env.API_KEY is configured in the environment
@@ -17,7 +16,7 @@ const ai = new GoogleGenAI({ apiKey: API_KEY });
  */
 export const transcribeAudio = async (base64Audio: string, mimeType: string): Promise<string> => {
   try {
-    const model = 'gemini-2.5-pro'; // Using a powerful model for better accuracy in complex tasks
+    const model = 'gemini-2.5-flash'; // Using a fast and efficient model for transcription
     
     const audioPart = {
       inlineData: {
@@ -27,7 +26,7 @@ export const transcribeAudio = async (base64Audio: string, mimeType: string): Pr
     };
 
     const textPart = {
-      text: "Eres un experto transcriptor. Transcribe el siguiente audio a texto. El idioma del audio es español. Asegúrate de que la transcripción sea lo más precisa posible, incluyendo signos de puntuación y separando los interlocutores si es posible.",
+      text: "Actúe como un servicio de transcripción profesional. Su tarea es transcribir el audio proporcionado al español. Por favor, asegúrese de que la transcripción sea precisa, con la puntuación correcta. Si se detectan varios interlocutores, diferéncielos en el texto, por ejemplo, utilizando 'Interlocutor 1:', 'Interlocutor 2:', etc.",
     };
 
     const response = await ai.models.generateContent({
