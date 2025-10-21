@@ -1,0 +1,5 @@
+{
+  "name": "Transcriptor de Audio a Texto",
+  "description": "Una aplicación web para transcribir archivos de audio a texto en español utilizando la API de Gemini. Sube un archivo de audio y obtén la transcripción en segundos.",
+  "requestFramePermissions": []
+}
