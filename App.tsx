@@ -1,5 +1,5 @@
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { transcribeAudio } from './services/geminiService';
 import { fileToBase64 } from './utils/fileUtils';
 import FileUpload from './components/FileUpload';
@@ -12,12 +12,56 @@ const App: React.FC = () => {
   const [transcription, setTranscription] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [isRecording, setIsRecording] = useState<boolean>(false);
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
 
   const handleFileChange = (file: File | null) => {
     setAudioFile(file);
     setTranscription('');
     setError(null);
   };
+
+  const handleStartRecording = async () => {
+    setError(null);
+    setAudioFile(null);
+    setTranscription('');
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        setIsRecording(true);
+        audioChunksRef.current = [];
+        mediaRecorderRef.current = new MediaRecorder(stream);
+        mediaRecorderRef.current.ondataavailable = (event) => {
+          audioChunksRef.current.push(event.data);
+        };
+        mediaRecorderRef.current.onstop = () => {
+          const mimeType = mediaRecorderRef.current?.mimeType || 'audio/webm';
+          const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
+          const extension = mimeType.split('/')[1].split(';')[0];
+          const recordedFile = new File([audioBlob], `grabacion-${Date.now()}.${extension}`, { type: mimeType });
+          handleFileChange(recordedFile);
+          stream.getTracks().forEach(track => track.stop());
+        };
+        mediaRecorderRef.current.start();
+      } catch (err) {
+        console.error('Error accessing microphone:', err);
+        setError('No se pudo acceder al micrófono. Por favor, comprueba los permisos.');
+        setIsRecording(false);
+      }
+    } else {
+      setError('La grabación de audio no es compatible con este navegador.');
+    }
+  };
+
+  const handleStopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+    }
+  };
+
 
   const handleTranscription = useCallback(async () => {
     if (!audioFile) {
@@ -66,6 +110,9 @@ const App: React.FC = () => {
             onTranscribe={handleTranscription}
             isLoading={isLoading}
             fileName={audioFile?.name}
+            isRecording={isRecording}
+            onStartRecord={handleStartRecording}
+            onStopRecord={handleStopRecording}
           />
 
           {error && (
